@@ -6,19 +6,19 @@ How the harness-neutral roles and protocol in SKILL.md map onto the Codex CLI.
 
 Apply the tier rule to the current Codex lineup; set the model override per spawned subagent and the effort per role. As of 2026 a good mapping:
 
-- **Planner (gpt-5.6-sol, medium effort)**
-- **Implementer (gpt-5.6-terra, high effort)**
-- **Reviewer (gpt-5.6-sol, high effort)**
-- **Verifier (gpt-5.6-sol, xhigh effort)**
-- **Fixer (gpt-5.6-terra, high effort)**
+- **Planner (gpt-6.2-sol, medium effort)**
+- **Implementer (gpt-6.1-terra, high effort)**
+- **Reviewer (gpt-6.2-sol, high effort)**
+- **Verifier (gpt-6.2-sol, xhigh effort)**
+- **Fixer (gpt-6.1-terra, high effort)**
 
 When lineups change, re-derive from the tier rule instead of copying these names.
 
 ## Spawning subagents
 
-Spawn one subagent per role per ticket (`spawn_agent`): an implementer and then a separate reviewer for each ticket, plus a verifier and fixer only when review fails; resume them for later phases (`followup_task`), let implementer and reviewer talk (`send_message`), and close them when the ticket closes (`close_agent`). Set the model and effort override per role. Make every prompt self-contained: name the role; provide the ticket id and instruct the agent to read it with `nitro agent tasks show <id> --output json` (comments included); state the wave boundary ("touch only `<area>`"); provide the implementation commit hashes or exact diff when applicable; repeat the standing git rules from SKILL.md verbatim; and require the applicable [change](../assets/change-result.schema.json), [review](../assets/review-result.schema.json), or [verification](../assets/verification-result.schema.json) result shape. Never rely on conversation context reaching the subagent—the prompt and tracker are its contract.
+Spawn one fresh subagent per role per cycle (`spawn_agent`): an implementer, then a separate reviewer, plus a verifier and fixer only when review fails; a second review cycle gets a new reviewer. Close each agent when its phase ends (`close_agent`); never resume one for a later phase (`followup_task`) and never let implementer and reviewer message each other (`send_message`). The reviewer sees the diff, not the implementer, and the only thing carried between phases is the structured result (the review's findings into the verifier prompt, the verified plan into the fixer prompt). Set the model and effort override per role. Make every prompt self-contained: name the role; provide the ticket id and instruct the agent to read it with `nitro agent tasks show <id> --output json` (comments included); in an implement brief, carry the ticket's Done when line verbatim; state the wave boundary ("touch only `<area>`"); provide the implementation commit hashes or exact diff when applicable; repeat the standing git rules from SKILL.md verbatim; and require the applicable [change](../assets/change-result.schema.json), [review](../assets/review-result.schema.json), or [verification](../assets/verification-result.schema.json) result shape. Never rely on conversation context reaching the subagent—the prompt and tracker are its contract.
 
-Worktree isolation is native: give each implementer its own worktree when waves run concurrently. Nitro resolves the same agent workspace from every worktree of the repository, so no extra setup is needed.
+Worktree isolation is native: give each wave its own worktree when waves run concurrently, and point every agent of that wave, across all its tickets and cycles, at it, so later tickets build on the commits earlier ones landed. Nitro resolves the same agent workspace from every worktree of the repository, so no extra setup is needed.
 
 ## Wake integration
 

@@ -15,11 +15,13 @@
       "source": "./",
       "strict": false,
       "skills": [
+        "./skills/bdd-best-practices",
         "./skills/graphql-federation",
         "./skills/graphql-schema-design",
         "./skills/hotchocolate-best-practices",
         "./skills/hotchocolate-fix-bug",
         "./skills/hotchocolate-fusion",
+        "./skills/mocha-best-practices",
         "./skills/nitro-mail",
         "./skills/nitro-memory",
         "./skills/nitro-task",
