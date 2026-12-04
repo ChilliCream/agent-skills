@@ -19,15 +19,30 @@ Accounts can resolve any user's display name. Reviews stores a copy alongside ea
 
 ```graphql
 # Accounts source
-type Query { user(id: ID!): User @lookup }
-type User @key(fields: "id") { id: ID!, displayName: String! }
+type Query {
+  user(id: ID!): User @lookup
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  displayName: String!
+}
 ```
 
 ```graphql
 # Reviews source
-type Query { review(id: ID!): Review }
-type Review { author: User! @provides(fields: "displayName") }
-type User @key(fields: "id") { id: ID!, displayName: String! @external }
+type Query {
+  review(id: ID!): Review
+}
+
+type Review {
+  author: User! @provides(fields: "displayName")
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  displayName: String! @external
+}
 ```
 
 For `{ review(id: "R1") { author { displayName } } }`, the executor can use the copy returned on `Review.author`. For a `User` reached elsewhere it can call Accounts. If the copy means “name at the time of review”, expose a separately named review field. Substituting a historical name changes the first operation's meaning. Composition checks satisfiability without counting fields available only through `@provides`. [Provides](https://graphql.github.io/graphql-federation-spec/draft/#sec--provides) · [Satisfiability](https://graphql.github.io/graphql-federation-spec/draft/#sec-Validate-Satisfiability)

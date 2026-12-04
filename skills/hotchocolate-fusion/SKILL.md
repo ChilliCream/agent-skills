@@ -46,7 +46,8 @@ public sealed record Product(int Id)
 public static partial class ProductQueries
 {
     [Lookup, Internal]
-    public static Product? GetProductById(int id) => new(id);
+    public static Product? GetProductById(int id)
+        => new(id);
 }
 ```
 
@@ -54,8 +55,13 @@ Export Reviews with its own schema name and HTTP transport URL. With the templat
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
-builder.AddGraphQL("Reviews").AddTypes();
+
+builder
+    .AddGraphQL("Reviews")
+    .AddTypes();
+
 var app = builder.Build();
+
 app.MapGraphQL();
 app.RunWithGraphQLCommands(args);
 ```
@@ -65,19 +71,42 @@ Build a gateway project using `HotChocolate.Fusion.AspNetCore`. Export both sour
 ```sh
 dotnet run --project ./Products -- schema export
 dotnet run --project ./Reviews -- schema export
-nitro fusion compose -f Products/schema.graphqls -f Reviews/schema.graphqls -a Gateway/gateway.far
+
+nitro fusion compose \
+  -f Products/schema.graphqls \
+  -f Reviews/schema.graphqls \
+  -a Gateway/gateway.far
+
 nitro fusion settings set default-list-size 10 --archive Gateway/gateway.far
 ```
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddHttpClient("fusion");
-builder.AddGraphQLGateway().AddFileSystemConfiguration("./gateway.far");
+builder
+    .AddGraphQLGateway()
+    .AddFileSystemConfiguration("./gateway.far");
+
 var app = builder.Build();
+
 app.MapGraphQL();
 app.Run();
 ```
 
-Start Products and Reviews on the addresses in their exported settings, then start the gateway. Run `{ productById(id: 1) { name reviews { body } } }` at the gateway. With product 1 named “Table”, the result includes “Table” and “Sturdy and well-built.” The public root lookup belongs to Products. Reviews' same-named internal lookup accepts the product ID and returns a local product reference so its resolver can supply the review.
+Start Products and Reviews on the addresses in their exported settings, then start the gateway. Run this operation at the gateway.
+
+```graphql
+{
+  productById(id: 1) {
+    name
+    reviews {
+      body
+    }
+  }
+}
+```
+
+With product 1 named “Table”, the result includes “Table” and “Sturdy and well-built.” The public root lookup belongs to Products. Reviews' same-named internal lookup accepts the product ID and returns a local product reference so its resolver can supply the review.
 
 If composition reports an unsatisfiable path, inspect Reviews' exported SDL for `@lookup @internal` and verify that its argument matches Products' identity. If composition succeeds but Reviews receives no request or returns a transport error, check the active archive, transport address, and operation plan. [Composition](https://chillicream.com/docs/fusion/composition) · [Getting started](https://chillicream.com/docs/fusion/getting-started)

@@ -19,7 +19,12 @@ From the solution root, export and compose:
 ```sh
 dotnet run --project ./Products -- schema export
 dotnet run --project ./Reviews -- schema export
-nitro fusion compose -f Products/schema.graphqls -f Reviews/schema.graphqls -a Gateway/gateway.far --environment Development
+
+nitro fusion compose \
+  -f Products/schema.graphqls \
+  -f Reviews/schema.graphqls \
+  -a Gateway/gateway.far \
+  --environment Development
 ```
 
 Create the `Gateway` directory first. Export generates `schema.graphqls` and `schema-settings.json`. Set the unique `name` to match the schema name and `transports.http.url` to the subgraph's reachable GraphQL URL. The generated default URL may not match the service port. Composition validates sources, merges types, checks satisfiability, and writes the `.far`, which contains the public composite schema and execution/routing configuration. Confirm the archive exists. Execute a query crossing subgraphs against the gateway to verify routing.
@@ -29,10 +34,18 @@ Create the `Gateway` directory first. Export generates `schema.graphqls` and `sc
 ```json
 {
   "name": "Products",
-  "transports": { "http": { "url": "{{API_URL}}" } },
+  "transports": {
+    "http": {
+      "url": "{{API_URL}}"
+    }
+  },
   "environments": {
-    "development": { "API_URL": "http://localhost:5110/graphql" },
-    "production": { "API_URL": "https://products.example.com/graphql" }
+    "development": {
+      "API_URL": "http://localhost:5110/graphql"
+    },
+    "production": {
+      "API_URL": "https://products.example.com/graphql"
+    }
   }
 }
 ```
@@ -54,10 +67,19 @@ Prefer explicit list size metadata or pagination for real workloads. Other archi
 Provide `NITRO_API_ID`, `NITRO_API_KEY` and `NITRO_STAGE` via the CI secret environment. `--api-key` overrides the environment, and an interactive `nitro login` session is the fallback. Validate the proposed source against the same stage you intend to deploy:
 
 ```sh
-nitro fusion validate --source-schema-file ./Products/schema.graphqls --stage production
-nitro fusion upload --source-schema-file ./Products/schema.graphqls --tag "$BUILD_TAG"
+nitro fusion validate \
+  --source-schema-file ./Products/schema.graphqls \
+  --stage production
+
+nitro fusion upload \
+  --source-schema-file ./Products/schema.graphqls \
+  --tag "$BUILD_TAG"
+
 # Deploy Products and wait until its production endpoint is reachable.
-nitro fusion publish --source-schema "Products@$BUILD_TAG" --tag "$BUILD_TAG" --stage production
+nitro fusion publish \
+  --source-schema "Products@$BUILD_TAG" \
+  --tag "$BUILD_TAG" \
+  --stage production
 ```
 
 Upload only registers a schema. Publish updates the stage. Publish accepts mutually exclusive modes: a precomposed `--archive`, repeated `--source-schema-file`, or repeated uploaded `--source-schema name@version`. Repeat references for the intended siblings when pinning their versions. Validate likewise accepts either source files or an archive. Check the validation result, then ensure the deployed gateway loads the stage and serves a cross-subgraph operation. For controlled multi-step deployment the CLI also supports `publish begin`, `start`, `validate`, `commit`, and `cancel`. Follow the [CLI reference](https://chillicream.com/docs/fusion/cli).

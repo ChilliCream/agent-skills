@@ -48,7 +48,29 @@ query Estimate($upc: String!, $price: Int!, $weight: Int!) {
 }
 ```
 
-Pass `{"upc":"P1","price":800,"weight":12}`. Implement `productByUpc` to return the matching product or null. The shipping resolver reads its two **arguments**. For an illustrative rule that offers free shipping above 1000 and otherwise charges half the weight, the client receives `{"data":{"product":{"shippingEstimate":6}}}`. The executor can vary the operation shape. [Lookup](https://graphql.github.io/graphql-federation-spec/draft/#sec--lookup) · [Required arguments](https://graphql.github.io/graphql-federation-spec/draft/#sec--require)
+Pass these variables to Inventory.
+
+```json
+{
+  "upc": "P1",
+  "price": 800,
+  "weight": 12
+}
+```
+
+Implement `productByUpc` to return the matching product or null. The shipping resolver reads its two **arguments**. For an illustrative rule that offers free shipping above 1000 and otherwise charges half the weight, the client receives this response.
+
+```json
+{
+  "data": {
+    "product": {
+      "shippingEstimate": 6
+    }
+  }
+}
+```
+
+The executor can vary the operation shape. [Lookup](https://graphql.github.io/graphql-federation-spec/draft/#sec--lookup) · [Required arguments](https://graphql.github.io/graphql-federation-spec/draft/#sec--require)
 
 ## Choose the mapping
 

@@ -9,11 +9,18 @@ Use these signatures when writing or reviewing source SDL. The working draft def
 A source lookup retrieves an entity by arguments corresponding to fields on its return type. Composition uses those mappings to connect entity resolution across sources. The executor calls the lookup when it needs fields from that source. A lookup can be public, or hidden locally with `@internal`.
 
 ```graphql
-type Query { catalog: CatalogLookups! @internal }
+type Query {
+  catalog: CatalogLookups! @internal
+}
+
 type CatalogLookups @internal {
   itemById(id: ID!): Item @lookup
 }
-type Item @key(fields: "id") { id: ID!, title: String! }
+
+type Item @key(fields: "id") {
+  id: ID!
+  title: String!
+}
 ```
 
 A lookup may return an object, interface, or union. Every possible concrete type must support every argument, either by same-name fields or an `@is` map covering the possible types. A nested lookup must be reachable from `Query` through intermediate fields without arguments. A lookup needs at least one argument and cannot return a list. A non-null return produces a draft warning because an entity may not exist.
@@ -27,8 +34,14 @@ Trace a query path to the source providing each entity field, and verify that th
 Internal definitions are local to their source, omitted from ordinary merging and the public schema. Internal fields are available to the executor for lookup routing. A same-named definition from another source can still merge and be public.
 
 ```graphql
-type Query { itemById(id: ID!): Item @lookup @internal }
-type Item @key(fields: "id") { id: ID!, title: String! }
+type Query {
+  itemById(id: ID!): Item @lookup @internal
+}
+
+type Item @key(fields: "id") {
+  id: ID!
+  title: String!
+}
 ```
 
 Internal fields cannot be used as key fields or requirement inputs because they have no merged semantic equivalent. For a hidden field that must participate in identity or requirements, use `@inaccessible` instead.
@@ -62,7 +75,11 @@ Apply this to a lookup argument to map its input to fields of the returned entit
 type Query {
   itemByCode(code: ID! @is(field: "sku")): Item @lookup
 }
-type Item @key(fields: "sku") { sku: ID!, name: String! }
+
+type Item @key(fields: "sku") {
+  sku: ID!
+  name: String!
+}
 ```
 
 `@is` applies only to lookup arguments and its selection cannot supply field arguments. A referenced field may declare arguments only when each can be omitted or is supplied by `@require`. Abstract return types need a mapping that covers every possible concrete type.
@@ -100,13 +117,24 @@ Declare the context on the ancestor that supplies the value. Consume it inside a
 A key declares stable identity for comparing entity instances across sources. The executor can use those values to move between sources when an appropriate lookup exists. Explicit key fields are shareable. Interface keys are inherited by implementing objects.
 
 ```graphql
-interface Asset @key(fields: "id") { id: ID! }
-type Book implements Asset { id: ID!, isbn: String!, title: String! }
+interface Asset @key(fields: "id") {
+  id: ID!
+}
+
+type Book implements Asset {
+  id: ID!
+  isbn: String!
+  title: String!
+}
+
 type Item @key(fields: "sku") @key(fields: "warehouse { code }") {
   sku: ID!
   warehouse: Warehouse!
 }
-type Warehouse { code: ID! }
+
+type Warehouse {
+  code: ID!
+}
 ```
 
 Each repeated directive is an alternative key. Multiple fields in one selection form one compound key. A lookup's argument mapping can infer a key, but the draft recommends declaring it locally. A key can exist without a lookup. It establishes identity but does not make a source reachable.
@@ -123,16 +151,28 @@ A source object stands in for an interface of the same name in another source. C
 
 ```graphql
 # Source Library
-type Query { publication(id: ID!): Publication @lookup }
-interface Publication @key(fields: "id") { id: ID! }
-type Book implements Publication { id: ID!, title: String! }
+type Query {
+  publication(id: ID!): Publication @lookup
+}
+
+interface Publication @key(fields: "id") {
+  id: ID!
+}
+
+type Book implements Publication {
+  id: ID!
+  title: String!
+}
 
 # Source Ratings
 type Publication @interfaceObject @key(fields: "id") {
   id: ID!
   rating: Float
 }
-type Query { publicationById(id: ID!): Publication @lookup @internal }
+
+type Query {
+  publicationById(id: ID!): Publication @lookup @internal
+}
 ```
 
 Each stand-in key must structurally match an interface key. The interface may have additional keys. Its source cannot define any composite implementation of that interface, even without a local `implements` declaration. Stand-ins in one source must have disjoint implementation sets. An interface with a stand-in cannot be implemented by another interface, though it may implement one. Projecting one object field through multiple interfaces is invalid even when shareable. Where type context is needed for opaque stand-in values, an interface lookup must cover all possible composite types. See [interface object cases](entities-and-relationships.md#interface-objects).
@@ -147,9 +187,16 @@ Declare that equivalent field implementations may be contributed by multiple sou
 
 ```graphql
 # Source Inventory
-type Item @key(fields: "id") { id: ID!, name: String! @shareable }
+type Item @key(fields: "id") {
+  id: ID!
+  name: String! @shareable
+}
+
 # Source Catalog
-type Item @key(fields: "id") { id: ID!, name: String! @shareable }
+type Item @key(fields: "id") {
+  id: ID!
+  name: String! @shareable
+}
 ```
 
 Without valid sharing or another applicable rule, multiple sources contributing the same object field cause a composition error. The draft also rejects `@shareable` on an interface field and on a subscription root field. Give each subscription a single stream owner. [Sharing validation](https://graphql.github.io/graphql-federation-spec/draft/#sec-Invalid-Field-Sharing)
@@ -166,8 +213,14 @@ A source can provide selected external subfields along one particular returned-f
 
 ```graphql
 # Source Reviews
-type Review { item: Item @provides(fields: "name") }
-type Item @key(fields: "id") { id: ID!, name: String! @external }
+type Review {
+  item: Item @provides(fields: "name")
+}
+
+type Item @key(fields: "id") {
+  id: ID!
+  name: String! @external
+}
 # Another source contributes Item.name.
 ```
 
@@ -183,7 +236,10 @@ An external field is declared in a source for identity or path-specific provisio
 
 ```graphql
 # Source Reviews
-type Item @key(fields: "id") { id: ID! @external, reviewCount: Int! }
+type Item @key(fields: "id") {
+  id: ID! @external
+  reviewCount: Int!
+}
 # Another source contributes Item.id without @external.
 ```
 
@@ -199,7 +255,11 @@ Use the old source schema's name in `from` to transfer a field's contribution to
 
 ```graphql
 # Source Catalog
-type Item @key(fields: "id") { id: ID!, price: Float! }
+type Item @key(fields: "id") {
+  id: ID!
+  price: Float!
+}
+
 # Source Pricing
 type Item @key(fields: "id") {
   id: ID! @external

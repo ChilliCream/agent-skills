@@ -9,8 +9,13 @@ Use this reference for code-first Hot Chocolate subgraphs and native GraphQL Fed
 
    ```csharp
    var builder = WebApplication.CreateBuilder(args);
-   builder.AddGraphQL("Shipping").AddTypes();
+
+   builder
+       .AddGraphQL("Shipping")
+       .AddTypes();
+
    var app = builder.Build();
+
    app.MapGraphQL();
    app.RunWithGraphQLCommands(args);
    ```
@@ -45,7 +50,8 @@ public sealed record Product(int Id)
 public static partial class ShippingQueries
 {
     [Internal, Lookup]
-    public static Product? GetProductById(int id) => new(id);
+    public static Product? GetProductById(int id)
+        => new(id);
 }
 ```
 
@@ -72,8 +78,16 @@ type Query {
   product(key: ProductKeyInput! @is(field: "{ tenantId: tenant.id, sku }")): Product @lookup
   user(by: UserByInput! @is(field: "{ id } | { username }")): User @lookup
 }
-input ProductKeyInput { tenantId: ID! sku: String! }
-input UserByInput @oneOf { id: ID username: String }
+
+input ProductKeyInput {
+  tenantId: ID!
+  sku: String!
+}
+
+input UserByInput @oneOf {
+  id: ID
+  username: String
+}
 ```
 
 The current Fusion directive reference also documents scoped key selections such as `@key(fields: "id(scope: LOCAL)")`. The argument must be a constant literal, match the field's argument definitions, and supply every required argument. Invalid arguments produce `KEY_INVALID_ARGUMENTS`. Fusion also accepts constant arguments in `@is(field: "id(scope: LOCAL)")`. It reports invalid arguments there as `IS_INVALID_FIELDS`. Verify the installed Fusion version when using either mapping. [Directive Reference](https://chillicream.com/docs/fusion/directives-reference).
@@ -108,8 +122,14 @@ A non-key field has one owner by default. Mark **all** participating definitions
 
 ```graphql
 # Reviews source
-type Review { author: User @provides(fields: "username") }
-type User { id: ID! username: String! @external }
+type Review {
+  author: User @provides(fields: "username")
+}
+
+type User {
+  id: ID!
+  username: String! @external
+}
 ```
 
 ```csharp
@@ -117,7 +137,8 @@ type User { id: ID! username: String! @external }
 public static partial class ReviewNode
 {
     [Provides("username")]
-    public static User GetAuthor([Parent(requires: nameof(Review.AuthorId))] Review review)
+    public static User GetAuthor(
+        [Parent(requires: nameof(Review.AuthorId))] Review review)
         => new User(review.AuthorId, review.AuthorUsername);
 }
 ```
@@ -130,13 +151,33 @@ Use an interface object only when a source contributes a common field to an inte
 
 ```graphql
 # Catalog source
-interface Media @key(fields: "id") { id: ID! title: String! }
-type Book implements Media @key(fields: "id") { id: ID! title: String! isbn: String! }
-type Movie implements Media @key(fields: "id") { id: ID! title: String! runtime: Int! }
-type Query { mediaById(id: ID!): Media @lookup }
+interface Media @key(fields: "id") {
+  id: ID!
+  title: String!
+}
+
+type Book implements Media @key(fields: "id") {
+  id: ID!
+  title: String!
+  isbn: String!
+}
+
+type Movie implements Media @key(fields: "id") {
+  id: ID!
+  title: String!
+  runtime: Int!
+}
+
+type Query {
+  mediaById(id: ID!): Media @lookup
+}
 
 # Analytics source
-type Media @interfaceObject @key(fields: "id") { id: ID! views: Int! }
+type Media @interfaceObject @key(fields: "id") {
+  id: ID!
+  views: Int!
+}
+
 type Query {
   trendingMedia: [Media!]!
   mediaByKey(id: ID!): Media @lookup @internal

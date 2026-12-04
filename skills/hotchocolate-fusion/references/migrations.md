@@ -51,7 +51,8 @@ public sealed record Product(int Upc);
 public static partial class InventoryQueries
 {
     [Lookup, Internal]
-    public static Product? GetProductByUpc(int upc) => new(upc);
+    public static Product? GetProductByUpc(int upc)
+        => new(upc);
 }
 ```
 

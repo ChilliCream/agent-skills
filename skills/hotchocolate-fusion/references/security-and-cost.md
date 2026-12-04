@@ -8,7 +8,10 @@ Headers are not forwarded by default. For the default named subgraph client, con
 
 ```csharp
 builder.Services.AddHeaderPropagation(o => o.Headers.Add("Authorization"));
-builder.Services.AddHttpClient("fusion").AddHeaderPropagation();
+builder.Services
+    .AddHttpClient("fusion")
+    .AddHeaderPropagation();
+
 // After building the app, before mapping GraphQL:
 app.UseHeaderPropagation();
 ```
@@ -20,12 +23,22 @@ Apply the handler to each configured `clientName`, not just `fusion`. A register
 Configure the gateway builder at each stage. Parser defaults are `MaxAllowedFields = 2048`, `MaxAllowedDirectives = 4` per location, `MaxAllowedRecursionDepth = 200`, and unlimited `MaxAllowedNodes` and `MaxAllowedTokens`. Validation defaults include 1,000 fragment visits, 100,000 field-merge comparisons, and five reported validation errors. The field-cycle rule and disabled introspection are default security policy in non-development environments. Introspection depth protects recursive introspection separately. `DisableIntrospection()` applies in all environments. [Request Limits](https://chillicream.com/docs/fusion/request-limits)
 
 ```csharp
-builder.AddGraphQLGateway(maxAllowedRequestSize: 5 * 1000 * 1024)
-    .ModifyParserOptions(o => { o.MaxAllowedFields = 1024; o.MaxAllowedRecursionDepth = 100; })
+builder
+    .AddGraphQLGateway(maxAllowedRequestSize: 5 * 1000 * 1024)
+    .ModifyParserOptions(o =>
+    {
+        o.MaxAllowedFields = 1024;
+        o.MaxAllowedRecursionDepth = 100;
+    })
     .AddMaxExecutionDepthRule(10)
     .AddMaxAllowedFieldCycleDepthRule(defaultCycleLimit: 3)
     .SetMaxAllowedValidationErrors(5)
-    .ModifyPlannerOptions(o => { o.MaxPlanningTime = TimeSpan.FromSeconds(5); o.MaxExpandedNodes = 10_000; o.MaxQueueSize = 5_000; })
+    .ModifyPlannerOptions(o =>
+    {
+        o.MaxPlanningTime = TimeSpan.FromSeconds(5);
+        o.MaxExpandedNodes = 10_000;
+        o.MaxQueueSize = 5_000;
+    })
     .ModifyRequestOptions(o => o.ExecutionTimeout = TimeSpan.FromSeconds(10))
     .ModifyServerOptions(o => o.EnableMultipartRequests = false);
 ```
@@ -37,7 +50,8 @@ Planner `MaxPlanningTime`, `MaxExpandedNodes`, `MaxQueueSize`, and `MaxGenerated
 Composition derives public `@cost` and `@listSize` metadata from source schemas. The gateway evaluates a cached cost plan against coerced variables before planning. Field cost measures resolver/input work. Type cost measures weighted response objects. Optional response-size analysis estimates response field count. Sized lists multiply work below them. Set meaningful source-schema weights and list sizes. The default list size is a composition setting, `SourceSchemaMergerOptions.DefaultListSize`, not a gateway runtime option. [Cost Analysis](https://chillicream.com/docs/fusion/cost-analysis)
 
 ```csharp
-builder.Services.AddGraphQLGatewayServer()
+builder.Services
+    .AddGraphQLGatewayServer()
     .ModifyCostOptions(o =>
     {
         o.MaxFieldCost = 5_000;

@@ -30,13 +30,28 @@ Suppose Catalog owns a product's weight and Inventory computes its shipping esti
 
 ```graphql
 # Inventory source
-type Query { inventoryProduct(code: String! @is(field: "upc")): Product @lookup @internal }
+type Query {
+  inventoryProduct(code: String! @is(field: "upc")): Product @lookup @internal
+}
+
 type Product @key(fields: "upc") {
   upc: String!
   shippingEstimate(weight: Int! @require(field: "weight")): Int
 }
 ```
 
-Catalog contributes `product(upc: String!): Product`, `Product.upc: String!`, and `Product.weight: Int!`. For `{ product(upc: "P1") { shippingEstimate } }`, one valid plan reads the UPC and weight in Catalog, calls Inventory's lookup with the UPC, and supplies the weight to the estimate resolver. Clients see `shippingEstimate: Int`. Here `@is` maps Catalog’s `upc` to Inventory’s lookup argument `code`. [Lookup](https://graphql.github.io/graphql-federation-spec/draft/#sec--lookup) · [Requirement](https://graphql.github.io/graphql-federation-spec/draft/#sec--require)
+Catalog contributes `product(upc: String!): Product`, `Product.upc: String!`, and `Product.weight: Int!`.
+
+Run the client operation.
+
+```graphql
+{
+  product(upc: "P1") {
+    shippingEstimate
+  }
+}
+```
+
+One valid plan reads the UPC and weight in Catalog, calls Inventory's lookup with the UPC, and supplies the weight to the estimate resolver. Clients see `shippingEstimate: Int`. Here `@is` maps Catalog’s `upc` to Inventory’s lookup argument `code`. [Lookup](https://graphql.github.io/graphql-federation-spec/draft/#sec--lookup) · [Requirement](https://graphql.github.io/graphql-federation-spec/draft/#sec--require)
 
 For a change, compare the source and public field signatures, compose all affected sources, then exercise the public operation and inspect the receiving resolver's input. For a failure, report the first unreachable client path, the values already available there, and the lookup, owner, or dependency that would make it executable. For abstract returns, repeat the trace for every possible type. [Satisfiability](https://graphql.github.io/graphql-federation-spec/draft/#sec-Validate-Satisfiability)

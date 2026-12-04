@@ -8,6 +8,7 @@ Use [source schema extensions](https://chillicream.com/docs/fusion/source-schema
 extend type Query {
   productById(id: ID!): Product @lookup @internal
 }
+
 extend type Product {
   warehouseLocationCode: String @inaccessible
 }
@@ -24,8 +25,18 @@ Fusion detects v2 metadata per source. Extract the SDL string from `data._servic
 ```json
 {
   "name": "Products",
-  "transports": { "http": { "url": "https://products.example.com/graphql" } },
-  "extensions": { "chillicream": { "apolloFederationSupport": { "version": "2.0" } } }
+  "transports": {
+    "http": {
+      "url": "https://products.example.com/graphql"
+    }
+  },
+  "extensions": {
+    "chillicream": {
+      "apolloFederationSupport": {
+        "version": "2.0"
+      }
+    }
+  }
 }
 ```
 
@@ -35,7 +46,8 @@ Absent marker: Nitro GETs the exact URL as plain SDL. Exact `"2.0"` selects POST
 nitro fusion compose \
   --source-schema-url https://products.example.com/graphql \
   --source-schema-settings-file ./products/schema-settings.json \
-  --source-schema-file ./inventory/schema.graphqls --archive gateway.far
+  --source-schema-file ./inventory/schema.graphqls \
+  --archive gateway.far
 ```
 
 The connector translates keys to lookups and `@requires` to `@require`, and honors `@provides`, `@shareable`, `@override`, `@inaccessible`, `@tag`, and `@interfaceObject`. Input-position enums must have identical values across sources (`ENUM_VALUES_MISMATCH`). Output-only enum values merge by union. `SourceLocal` is the default routing policy for shared abstract fields. Select `--shareable-field-runtime-type-routing common-runtime-types` for conservative routing. The latter can leave type-conditioned fields null for source-specific runtime types. It does not filter returned objects.
@@ -53,7 +65,11 @@ For connector-translated `@fromContext` and its supported selection forms, see [
 The [MCP adapter](https://chillicream.com/docs/fusion/adapters/mcp) exposes GraphQL operation tools and prompts over Streamable HTTP. Install `HotChocolate.Fusion.Adapters.Mcp`, then register storage and the endpoint:
 
 ```csharp
-builder.AddGraphQLGateway().AddMcp().AddMcpStorage<MyMcpStorage>();
+builder
+    .AddGraphQLGateway()
+    .AddMcp()
+    .AddMcpStorage<MyMcpStorage>();
+
 app.MapGraphQLMcp(); // default /graphql/mcp
 ```
 

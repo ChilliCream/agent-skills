@@ -12,6 +12,7 @@ type Product @key(fields: "id") @key(fields: "tenantId sku") {
   tenantId: ID!
   sku: String!
 }
+
 type Query {
   productById(id: ID!): Product @lookup
   productBySku(tenantId: ID!, sku: String!): Product @lookup
@@ -31,7 +32,10 @@ Start with two client paths. A reader opening a book wants its reviews. A reader
 Library exposes a public lookup that can also retrieve the title when Reviews supplies a book ID.
 
 ```graphql
-type Query { book(id: ID!): Book @lookup }
+type Query {
+  book(id: ID!): Book @lookup
+}
+
 type Book @key(fields: "id") {
   id: ID!
   title: String!
@@ -45,11 +49,13 @@ type Query {
   review(id: ID!): Review
   bookForReviews(id: ID!): Book @lookup @internal
 }
+
 type Review {
   id: ID!
   text: String!
   book: Book!
 }
+
 type Book @key(fields: "id") {
   id: ID!
   reviews: [Review!]!
@@ -71,10 +77,21 @@ Test a known book with no reviews and a missing book separately. The former can 
 A lookup may return an object, interface or union. Every possible concrete type of an abstract return is treated as an entity. Every lookup argument must correspond to a field on every possible type, either by its name or by an exhaustive `@is` selection map. The field may come from another source. A lookup has at least one argument, is reachable from `Query` through argument-free intermediate fields, and cannot return a list. A non-null return triggers a warning because a lookup may not find an entity. [Lookup](https://graphql.github.io/graphql-federation-spec/draft/#sec--lookup)
 
 ```graphql
-type Query { media(id: ID!): Media @lookup }
+type Query {
+  media(id: ID!): Media @lookup
+}
+
 union Media = Book | Film
-type Book { id: ID! isbn: String! }
-type Film { id: ID! title: String! }
+
+type Book {
+  id: ID!
+  isbn: String!
+}
+
+type Film {
+  id: ID!
+  title: String!
+}
 ```
 
 This excerpt maps `id` for both members. Adding `locale: String` to `media` without a corresponding `locale` field on *both* concrete types makes the lookup invalid. If a map branches by type, cover every possible runtime type for each argument and ensure the selected fields are reachable for each case.
@@ -85,17 +102,34 @@ A source may declare an object with `@interfaceObject` to contribute fields for 
 
 ```graphql
 # Library source
-interface Publication @key(fields: "id") { id: ID! }
-type Book implements Publication { id: ID! title: String! }
-type Journal implements Publication { id: ID! issue: Int! }
-type Query { featured: [Publication!]! publication(id: ID!): Publication @lookup }
+interface Publication @key(fields: "id") {
+  id: ID!
+}
+
+type Book implements Publication {
+  id: ID!
+  title: String!
+}
+
+type Journal implements Publication {
+  id: ID!
+  issue: Int!
+}
+
+type Query {
+  featured: [Publication!]!
+  publication(id: ID!): Publication @lookup
+}
 
 # Ratings source
 type Publication @interfaceObject @key(fields: "id") {
   id: ID!
   rating: Float
 }
-type Query { rated(id: ID!): Publication @lookup @internal }
+
+type Query {
+  rated(id: ID!): Publication @lookup @internal
+}
 ```
 
 The source excerpts contribute `rating` to `Publication`, `Book` and `Journal`. Check a mixed result with `__typename`, `rating`, and fragments for each implementation. Ensure the key identifies entities unambiguously across concrete types.

@@ -40,28 +40,79 @@ Catalog owns the two source values. Packing owns the quote and the resolver argu
 
 ```graphql
 # Catalog
-type Query { product(id: ID!): Product @lookup }
+type Query {
+  product(id: ID!): Product @lookup
+}
+
 type Product @key(fields: "id") {
   id: ID!
   dimensions: Dimensions!
   parts: [Part!]!
 }
-type Dimensions { width: Int! height: Int! }
-type Part { id: ID! }
+
+type Dimensions {
+  width: Int!
+  height: Int!
+}
+
+type Part {
+  id: ID!
+}
 ```
 
 ```graphql
 # Packing
-type Query { productToPack(id: ID!): Product @lookup @internal }
+type Query {
+  productToPack(id: ID!): Product @lookup @internal
+}
+
 type Product @key(fields: "id") {
   id: ID!
-  quote(package: PackageInput! @require(field: "{ size: dimensions.{ width, height }, partIds: parts[id] }")): Int!
+  quote(
+    package: PackageInput!
+      @require(field: "{ size: dimensions.{ width, height }, partIds: parts[id] }")
+  ): Int!
 }
-input SizeInput { width: Int! height: Int! }
-input PackageInput { size: SizeInput! partIds: [ID!]! }
+
+input SizeInput {
+  width: Int!
+  height: Int!
+}
+
+input PackageInput {
+  size: SizeInput!
+  partIds: [ID!]!
+}
 ```
 
-For `{ product(id: "P1") { quote } }`, suppose Catalog supplies `{"dimensions":{"width":4,"height":7},"parts":[{"id":"a"},{"id":"b"}]}`. Packing should receive `package = {"size":{"width":4,"height":7},"partIds":["a","b"]}`. The client sees `quote: Int!`. Inspect both the public signature and the argument received by Packing. Moving `dimensions` and `parts` into Packing and requiring them there fails validation. A field already owned locally can be read directly in the resolver.
+For `{ product(id: "P1") { quote } }`, suppose Catalog supplies these values.
+
+```json
+{
+  "dimensions": {
+    "width": 4,
+    "height": 7
+  },
+  "parts": [
+    { "id": "a" },
+    { "id": "b" }
+  ]
+}
+```
+
+Packing should receive this value for `package`.
+
+```json
+{
+  "size": {
+    "width": 4,
+    "height": 7
+  },
+  "partIds": ["a", "b"]
+}
+```
+
+The client sees `quote: Int!`. Inspect both the public signature and the argument received by Packing. Moving `dimensions` and `parts` into Packing and requiring them there fails validation. A field already owned locally can be read directly in the resolver.
 
 ### Field arguments and restrictions
 

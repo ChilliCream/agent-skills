@@ -18,7 +18,9 @@ type User @key(fields: "id") @context(name: "userContext") {
   transactions: [Transaction!]!
 }
 
-type Currency { isoCode: String! }
+type Currency {
+  isoCode: String!
+}
 
 type Transaction @key(fields: "id") {
   id: ID!
@@ -32,9 +34,12 @@ Context paths are permitted only inside `@require` selection maps. They use `$` 
 
 ```graphql
 extend type Transaction {
-  convertedAmount(conversion: ConversionInput! @require(
-    field: "{ currency: $userContext.userCurrency.isoCode, rate: exchange.rate }"
-  )): Int!
+  convertedAmount(
+    conversion: ConversionInput!
+      @require(
+        field: "{ currency: $userContext.userCurrency.isoCode, rate: exchange.rate }"
+      )
+  ): Int!
 }
 ```
 

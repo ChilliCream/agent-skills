@@ -8,14 +8,19 @@ Add `HotChocolate.Fusion.Aspire` to the AppHost. Each local subgraph needs its g
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
+
 builder.AddNitroComposition();
 
-var products = builder.AddProject<Projects.Products>("products-api")
-    .WithGraphQLHttpEndpoint();
-var reviews = builder.AddProject<Projects.Reviews>("reviews-api")
+var products = builder
+    .AddProject<Projects.Products>("products-api")
     .WithGraphQLHttpEndpoint();
 
-builder.AddProject<Projects.Gateway>("gateway-api")
+var reviews = builder
+    .AddProject<Projects.Reviews>("reviews-api")
+    .WithGraphQLHttpEndpoint();
+
+builder
+    .AddProject<Projects.Gateway>("gateway-api")
     .WithNitroComposition()
     .WithReference(products)
     .WithReference(reviews);
@@ -40,7 +45,11 @@ Set global identification, cleanup of unreferenced types, cache and tag merge be
 Export each changed schema, compose the archive, and start the subgraphs and gateway. To recompose when local files change:
 
 ```sh
-nitro fusion compose -f Products/schema.graphqls -f Reviews/schema.graphqls -a Gateway/gateway.far --watch
+nitro fusion compose \
+  -f Products/schema.graphqls \
+  -f Reviews/schema.graphqls \
+  -a Gateway/gateway.far \
+  --watch
 ```
 
 Watch mode observes local schema directories and paired remote settings files. A change triggers composition and re-fetches remote schemas, but remote URLs are not polled. Confirm that the gateway reloads the updated archive or restart it if its configuration does not reload automatically. From the gateway project directory, run `dotnet run` with the generated archive configured as the file-system source. [Getting Started](https://chillicream.com/docs/fusion/getting-started)

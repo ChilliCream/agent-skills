@@ -62,6 +62,7 @@ type Subscription {
   onProductPriceChanged(productId: ID!, after: String @eventCursor): ProductPriceChange
     @eventStream(message: "{ product { id } }")
 }
+
 type ProductPriceChange {
   product: Product!
   cursor: String @eventCursor
@@ -77,9 +78,12 @@ Configure the `fusion` named `HttpClient` (or the source's configured client nam
 Concurrent identical query deduplication requires both gateway annotation and the client handler:
 
 ```csharp
-builder.Services.AddGraphQLGateway()
+builder.Services
+    .AddGraphQLGateway()
     .ModifyRequestOptions(o => o.AnnotateOperationKind = true);
-builder.Services.AddHttpClient("fusion")
+
+builder.Services
+    .AddHttpClient("fusion")
     .AddRequestDeduplication(o =>
         o.HashHeaders = ["Authorization", "Cookie", "X-Tenant-Id"]);
 ```

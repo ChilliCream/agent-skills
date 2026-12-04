@@ -24,7 +24,8 @@ The gateway's schema service provider is separate from the application provider.
 
 ```csharp
 builder.Services.AddLogging();
-builder.Services.AddGraphQLGatewayServer()
+builder.Services
+    .AddGraphQLGatewayServer()
     .AddApplicationService<ILogger<MyLoggingDiagnosticEventListener>>()
     .AddDiagnosticEventListener<MyLoggingDiagnosticEventListener>();
 
