@@ -45,7 +45,7 @@ type User @key(fields: "id") {
 }
 ```
 
-For `{ review(id: "R1") { author { displayName } } }`, the executor can use the copy returned on `Review.author`. For a `User` reached elsewhere it can call Accounts. If the copy means “name at the time of review”, expose a separately named review field. Substituting a historical name changes the first operation's meaning. Composition checks satisfiability without counting fields available only through `@provides`. [Provides](https://graphql.github.io/graphql-federation-spec/draft/#sec--provides) · [Satisfiability](https://graphql.github.io/graphql-federation-spec/draft/#sec-Validate-Satisfiability)
+For `{ review(id: "R1") { author { displayName } } }`, the executor can use the copy returned on `Review.author`. For a `User` reached elsewhere it can call Accounts. If the copy means "name at the time of review", expose a separately named review field. Substituting a historical name changes the first operation's meaning. Composition checks satisfiability without counting fields available only through `@provides`. [Provides](https://graphql.github.io/graphql-federation-spec/draft/#sec--provides) · [Satisfiability](https://graphql.github.io/graphql-federation-spec/draft/#sec-Validate-Satisfiability)
 
 ## Transfer one field
 

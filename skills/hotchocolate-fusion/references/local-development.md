@@ -38,7 +38,7 @@ While `aspire run` is active, use `aspire resource products-api restart` to rest
 
 Stage-bound Aspire validation reports breaking changes and affected persisted operations after the new archive has already been installed. It is observational, not a publish gate. Unchanged schemas are not revalidated, and `aspire publish` does not run validation. Use `WithNitroComposition(disableValidation: true)` only when that feedback is unwanted. `devUrl` in source transport settings selects a developer-reachable route for remote sources during local Aspire composition, and falls back to `url` with a warning when missing.
 
-Set global identification, cleanup of unreferenced types, cache and tag merge behavior, or tag exclusions under the gateway registry’s composition settings. A setting takes effect on the next supported stage publish. A bound AppHost downloads what that stage currently contains. [Composition settings](https://chillicream.com/docs/fusion/local-development#composition-settings)
+Set global identification, cleanup of unreferenced types, cache and tag merge behavior, or tag exclusions under the gateway registry's composition settings. A setting takes effect on the next supported stage publish. A bound AppHost downloads what that stage currently contains. [Composition settings](https://chillicream.com/docs/fusion/local-development#composition-settings)
 
 ## Manual loop
 

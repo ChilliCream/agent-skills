@@ -1,6 +1,6 @@
 # Authoring a Fusion source schema
 
-Use this reference for code-first Hot Chocolate subgraphs and native GraphQL Federation source-schema contracts. These patterns follow the current Fusion manual. Check the project's installed version before applying them. The current getting-started tutorial uses .NET 10 or later. A subgraph is a normal GraphQL server. A schema annotation does not supply a missing runtime resolver. [Adding a Subgraph](https://chillicream.com/docs/fusion/adding-a-subgraph), [Getting Started](https://chillicream.com/docs/fusion/getting-started).
+Use this reference for code-first Hot Chocolate subgraphs and native GraphQL Federation source-schema contracts. A subgraph is a normal GraphQL server. A schema annotation does not supply a missing runtime resolver. [Adding a Subgraph](https://chillicream.com/docs/fusion/adding-a-subgraph), [Getting Started](https://chillicream.com/docs/fusion/getting-started).
 
 ## Add a source
 
@@ -90,7 +90,7 @@ input UserByInput @oneOf {
 }
 ```
 
-The current Fusion directive reference also documents scoped key selections such as `@key(fields: "id(scope: LOCAL)")`. The argument must be a constant literal, match the field's argument definitions, and supply every required argument. Invalid arguments produce `KEY_INVALID_ARGUMENTS`. Fusion also accepts constant arguments in `@is(field: "id(scope: LOCAL)")`. It reports invalid arguments there as `IS_INVALID_FIELDS`. Verify the installed Fusion version when using either mapping. [Directive Reference](https://chillicream.com/docs/fusion/directives-reference).
+The current Fusion directive reference also documents scoped key selections such as `@key(fields: "id(scope: LOCAL)")`. The argument must be a constant literal, match the field's argument definitions, and supply every required argument. Invalid arguments produce `KEY_INVALID_ARGUMENTS`. Fusion also accepts constant arguments in `@is(field: "id(scope: LOCAL)")`. It reports invalid arguments there as `IS_INVALID_FIELDS`. [Directive Reference](https://chillicream.com/docs/fusion/directives-reference).
 
 An internal object under an internal Query field may group nested lookups. For Relay global IDs, call `.AddGlobalObjectIdentification(o => o.MarkNodeFieldAsLookup = true)` on the subgraph builder to mark the generated `Query.node` as a lookup. `.ModifyOptions(o => o.ApplyInaccessibleToNodeFields = true)` hides the generated source fields while keeping routing available. If composition enables global object identification, the gateway still exposes its own `node` entry. Use a private typed lookup for an entity that should have only a private entry. See [Entities and Lookups](https://chillicream.com/docs/fusion/entities-and-lookups) and [Composition](https://chillicream.com/docs/fusion/composition).
 
@@ -143,11 +143,11 @@ public static partial class ReviewNode
 }
 ```
 
-The local `User.username` declaration must also be `[External]`. It is available only through this `Review.author` path. `[Parent(requires: ...)]` selects local parent data and is not a substitute for `[Provides]` or cross-source `[Require]`. `@provides` selections can include multiple or nested fields, but no field arguments or directives. Use each external declaration in a provision or an entity key. Compose and execute `reviewById(id: ...) { author { username } }` to verify the annotated path. Do not assume availability via another path. [Field Ownership](https://chillicream.com/docs/fusion/field-ownership-and-sharing), [Data Requirements](https://chillicream.com/docs/fusion/data-requirements-and-mapping).
+The local `User.username` declaration must also be `[External]`. It is available only through this `Review.author` path. `[Parent(requires: ...)]` selects local parent data and is not a substitute for `[Provides]` or cross-source `[Require]`. `@provides` selections can include multiple or nested fields, but no field arguments or directives. Use each external declaration in a provision or an entity key. Compose and execute `reviewById(id: ...) { author { username } }` to verify the annotated path. Trace a second route to `User` through its ordinary owner. [Field Ownership](https://chillicream.com/docs/fusion/field-ownership-and-sharing), [Data Requirements](https://chillicream.com/docs/fusion/data-requirements-and-mapping).
 
 ## Interface objects
 
-Use an interface object only when a source contributes a common field to an interface whose concrete implementations it does not own. This is a documented SDL contract. Verify the C# attribute/API for the installed version before emitting code-first annotations. [Interface Objects](https://chillicream.com/docs/fusion/interface-objects).
+Declare an object with `@interfaceObject` when the source contributes a field to an interface whose concrete types live elsewhere. Give the stand-in the interface’s name, a matching entity key, and a lookup for its contributed fields. [Interface objects](https://chillicream.com/docs/fusion/interface-objects)
 
 ```graphql
 # Catalog source

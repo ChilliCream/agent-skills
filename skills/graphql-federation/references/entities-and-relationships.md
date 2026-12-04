@@ -74,7 +74,7 @@ Test a known book with no reviews and a missing book separately. The former can 
 
 ## Abstract lookups
 
-A lookup may return an object, interface or union. Every possible concrete type of an abstract return is treated as an entity. Every lookup argument must correspond to a field on every possible type, either by its name or by an exhaustive `@is` selection map. The field may come from another source. A lookup has at least one argument, is reachable from `Query` through argument-free intermediate fields, and cannot return a list. A non-null return triggers a warning because a lookup may not find an entity. [Lookup](https://graphql.github.io/graphql-federation-spec/draft/#sec--lookup)
+A lookup may return an object, interface or union. Every possible concrete type of an abstract return is treated as an entity. Every lookup argument must correspond to a field on every possible type, either by its name or by an exhaustive `@is` selection map. The field may come from another source. For the remaining lookup constraints see [`@lookup`](composite-directives.md#lookup).
 
 ```graphql
 type Query {

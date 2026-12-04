@@ -1,6 +1,6 @@
 # Selection sets and maps
 
-Choose the map’s starting value before shaping the resolver input. A lookup starts from the entity being identified. A field requirement can read from its parent or a named ancestor. [Selection-map scope](https://graphql.github.io/graphql-federation-spec/draft/#sec-Scope) · [Context paths in PR 241](https://github.com/graphql/graphql-federation-spec/pull/241)
+Choose the map's starting value before shaping the resolver input. A lookup starts from the entity being identified. A field requirement can read from its parent or a named ancestor. [Selection-map scope](https://graphql.github.io/graphql-federation-spec/draft/#sec-Scope) · [Ancestor context paths](https://github.com/graphql/graphql-federation-spec/pull/241)
 
 ## Pick the language and scope
 
@@ -118,12 +118,12 @@ The client sees `quote: Int!`. Inspect both the public signature and the argumen
 
 `@require` paths may supply constant GraphQL arguments to a selected field, including an intermediate segment: `packaging(material: BOX).weight` or `{ width(unit: IMPERIAL) }`. Each supplied argument must exist and coerce to its declared type. Supply every required selected-field argument unless it has a default or is annotated `@require`. The executor supplies the latter. Variables are not allowed.
 
-`@is` maps stable identity and must not supply field arguments, even constants. A referenced field may declare arguments if each is nullable, defaulted, or `@require`-supplied. The draft illustrates list projection inside an `@is` input map, but explicit `@key` selections cannot contain list-valued fields. Do not infer support for list-valued keys from the map grammar. Validate the actual schema and implementation.
+Use `@is` to map stable identity. Select each field without supplying arguments. Its arguments must be nullable, defaulted, or supplied by `@require`. An `@is` input map can project a list. Every field selected by an explicit `@key` must be single-valued.
 
 For an abstract lookup return, **each lookup argument** must map for every possible concrete return type. A type-conditioned alternative for only two of three possible types is incomplete. Narrow the return type only if the resolver really supports that narrower type. Also check that the selected fields are reachable for every applicable runtime case. A nullable argument cannot turn an unavailable field owner into a null value. That is a planning failure. [Lookup argument mapping](https://graphql.github.io/graphql-federation-spec/draft/#sec--is) · [Selection cases](https://graphql.github.io/graphql-federation-spec/draft/#sec-Resolve-Selection-Cases)
 
 ## Nulls and verification
 
-Check source field, list element, input field and argument nullability separately. The draft requires mapped values to be coercible to the expected input type. Its examples even show a nullable output field mapped to a non-null lookup argument. A runtime null cannot be coerced to a non-null input. The draft does not specify a complete algorithm here for null encountered midway through a path, conditional fallback, or distributed error propagation. Do not assume an alternative is a general null-coalescing operator. Test those cases against the chosen executor.
+Check nullability at each boundary: source field, list element, input field, and resolver argument. A nullable source field can supply a non-null argument only when its runtime value is present. Use type-conditioned alternatives for different runtime types. Exercise a null intermediate and a null list element, then inspect the value or error the executor delivers.
 
-Before relying on a map, compose the complete source schemas, then execute representative operations and inspect the source resolver's actual arguments. Cover renamed and nested members, empty and populated lists, each abstract runtime type, nullable intermediates and elements, and missing entities. For negative checks, reject an object-valued `dimensions` path used without an object selection, `parts[id, name]`, a missing required input member, a supplied `@is` field argument, and a non-exhaustive abstract lookup map.
+Compose the complete source schemas, then execute representative operations and inspect the source resolver's actual arguments. Cover renamed and nested members, empty and populated lists, each abstract runtime type, nullable intermediates and elements, and missing entities. For negative checks, reject an object-valued `dimensions` path used without an object selection, `parts[id, name]`, a missing required input member, a supplied `@is` field argument, and a non-exhaustive abstract lookup map.

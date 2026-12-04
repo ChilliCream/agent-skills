@@ -1,6 +1,6 @@
 # Fusion composition diagnostics
 
-Use this reference when composition reports a diagnostic or produces unexpected cost metadata. The [composition manual](https://chillicream.com/docs/fusion/composition) is authoritative for full messages, pipeline phases, and current codes. Composition stops after the first phase with errors. Fix that phase and compose again to reveal later errors. Warnings do not stop composition. The inventory below follows the manual's severity tables. `UNSATISFIABLE_QUERY_PATH` has both severities under different conditions.
+Fix the first composition phase that reports an error, then compose again to expose failures in later phases. Warnings allow composition to continue. For `UNSATISFIABLE_QUERY_PATH`, read the cause tree and check the Node resolution mode to interpret its severity. [Fusion composition diagnostics](https://chillicream.com/docs/fusion/composition)
 
 ## Trace a failed route
 
@@ -27,7 +27,7 @@ Run `nitro fusion compose --include-satisfiability-paths` with the same inputs t
 - `FIELD_ARGUMENT_TYPES_NOT_MERGEABLE`, `FIELD_WITH_MISSING_REQUIRED_ARGUMENT`, `INPUT_FIELD_TYPES_NOT_MERGEABLE`, `INPUT_WITH_MISSING_REQUIRED_FIELDS`, `INPUT_WITH_MISSING_ONEOF`, `INPUT_FIELD_DEFAULT_MISMATCH`: align the relevant input shape, requiredness, `@oneOf`, and defaults across sources. An argument populated by `@require` counts as non-required.
 - `ENUM_VALUES_MISMATCH`, `INVALID_ENUM_VALUES_MERGE_BEHAVIOR`: align enum values and use a valid merge behavior (`auto`, `strict`, or `union`). In auto mode an Apollo connector permits output-only enum union. Input positions, including keys and requirements, still require identical value sets.
 - `OPT_IN_FEATURE_STABILITY_MISMATCH`: align each shared feature's stability declaration across sources.
-- `FEDERATION_DIRECTIVE_NOT_SUPPORTED`, `FEDERATION_V1_NOT_SUPPORTED`: remove or replace the unsupported directive. For v1 input, set the source’s explicit version marker to `"1.0"` before reacquiring its SDL. [Connector settings](source-integrations.md#apollo-federation-connector)
+- `FEDERATION_DIRECTIVE_NOT_SUPPORTED`, `FEDERATION_V1_NOT_SUPPORTED`: remove or replace the unsupported directive. For v1 input, set the source's explicit version marker to `"1.0"` before reacquiring its SDL. [Connector settings](source-integrations.md#apollo-federation-connector)
 
 ## Errors: visibility and type contracts
 
@@ -75,10 +75,10 @@ Run `nitro fusion compose --include-satisfiability-paths` with the same inputs t
 
 ## Cost metadata derivation
 
-Composition retains declared compatible source usages as `@fusion__cost` / `@fusion__listSize` provenance and emits a public directive only when at least one compatible source usage exists. An unannotated *serving* source contributes the coordinate default to the cost fold without a provenance entry. A partial-only source such as an `@external` field provided via `@provides` contributes no implicit default or list-size gap, though its explicit annotations still fold and retain provenance.
+Composition derives the public `@cost` and `@listSize` from every source that serves a coordinate. A serving source without an annotation contributes the default. A source that only declares the field `@external` for `@provides` contributes nothing unless it annotates the field explicitly.
 
-For `@cost`, the public weight is the maximum effective weight. Defaults are 1 for object types, composite output fields, and input-object arguments or fields. 0 for scalar or enum types, scalar or enum output fields, and scalar, enum, or ID arguments or input fields. Thus an explicit `-7` for an object field in one source and no annotation on another serving source produces public weight `1`, with provenance only for `-7`.
+For `@cost`, the public weight is the maximum effective weight. Defaults are 1 for object types, composite output fields, and input-object arguments or fields, and 0 for scalar or enum types, scalar or enum output fields, and scalar, enum, or ID arguments or input fields. An explicit weight below the default therefore has no effect while another serving source is unannotated.
 
-For `@listSize`, take the maximum declared `assumedSize` and `slicingArgumentDefaultValue`, union `slicingArguments` and `sizedFields` in first-seen order, and apply each definition's default for omitted `requireOneSlicingArgument` before OR-ing the values. Unknown merged names provide no runtime value and selection falls through. If all sources omit `slicingArgumentDefaultValue`, omit it publicly. Local directive definitions may use a compatible subset of canonical arguments. Invalid definitions produce `INVALID_GRAPHQL`.
+For `@listSize`, composition takes the maximum declared `assumedSize` and `slicingArgumentDefaultValue`, unions `slicingArguments` and `sizedFields`, and ORs `requireOneSlicingArgument` after applying each definition's default.
 
-`SourceSchemaMergerOptions.DefaultListSize` is a composition setting. It appears in execution schema `@fusion__cost_options(defaultListSize:)` and widens the effective assumed size of annotated lists to the higher bound. For a list no source annotates, no public `@listSize` is emitted. The gateway applies that execution-schema default. Inspect provenance and all serving sources before changing a weight or list bound.
+`SourceSchemaMergerOptions.DefaultListSize` is a composition setting. It widens the effective assumed size of annotated lists to the higher bound, and the gateway applies it to a list no source annotates. Check all serving sources before changing a weight or list bound.

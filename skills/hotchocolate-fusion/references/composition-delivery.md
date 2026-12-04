@@ -1,18 +1,10 @@
 # Composition and delivery
 
-Use this reference for source schema export, composition errors, archive settings, and Nitro delivery. Commands target the current Fusion manual. Inspect the installed `nitro fusion <command> --help` when versions differ. [Getting Started](https://chillicream.com/docs/fusion/getting-started), [Composition](https://chillicream.com/docs/fusion/composition), [CLI](https://chillicream.com/docs/fusion/cli), [Deployment and CI/CD](https://chillicream.com/docs/fusion/deployment-and-ci-cd).
+Export the source schema and settings, compose the archive, and validate the source against the target stage before publishing. [Composition](https://chillicream.com/docs/fusion/composition) · [Nitro CLI](https://chillicream.com/docs/fusion/cli) · [Deployment and CI/CD](https://chillicream.com/docs/fusion/deployment-and-ci-cd)
 
 ## Export and compose
 
-Install the Nitro CLI (`dotnet tool install --global ChilliCream.Nitro.CommandLine`), then check `nitro --version`. Each Hot Chocolate subgraph needs `HotChocolate.AspNetCore.CommandLine` and command-enabled startup, for example:
-
-```csharp
-var builder = WebApplication.CreateBuilder(args);
-builder.AddGraphQL("Products").AddTypes();
-var app = builder.Build();
-app.MapGraphQL();
-app.RunWithGraphQLCommands(args);
-```
+Install the Nitro CLI (`dotnet tool install --global ChilliCream.Nitro.CommandLine`), then check `nitro --version`. Each Hot Chocolate subgraph needs `HotChocolate.AspNetCore.CommandLine` and a startup that ends in `app.RunWithGraphQLCommands(args)`. See [add a source](source-authoring.md#add-a-source).
 
 From the solution root, export and compose:
 
@@ -52,7 +44,7 @@ Create the `Gateway` directory first. Export generates `schema.graphqls` and `sc
 
 ## Diagnostics and settings
 
-Use the [Fusion diagnostic code index](fusion-diagnostics.md) to find the failing phase. Read a composition error’s nested causes from the leaves up. For `UNSATISFIABLE_QUERY_PATH`, run `nitro fusion compose ... --include-satisfiability-paths` and fix the missing lookup, key, requirement, or field reachability. `satisfiability.ignoredNonAccessibleFields` belongs in the affected source's settings, not archive settings. It suppresses real diagnostics and should be temporary. See the [diagnostic examples](https://chillicream.com/docs/fusion/composition).
+Use the [Fusion diagnostic code index](fusion-diagnostics.md) to find the failing phase. Read a composition error's nested causes from the leaves up. For `UNSATISFIABLE_QUERY_PATH`, run `nitro fusion compose ... --include-satisfiability-paths` and fix the missing lookup, key, requirement, or field reachability. `satisfiability.ignoredNonAccessibleFields` belongs in the affected source's settings, not archive settings. It suppresses real diagnostics and should be temporary. See the [diagnostic examples](https://chillicream.com/docs/fusion/composition).
 
 Archive-level settings persist on later composition into that archive. For example, the tutorial's unpaginated lists have no size hint, so set a realistic default to avoid cost analysis treating them as unbounded:
 
@@ -86,8 +78,6 @@ Upload only registers a schema. Publish updates the stage. Publish accepts mutua
 
 A Nitro-connected gateway uses `builder.Services.AddNitro().AddDefaults()` with `AddGraphQLGatewayServer()` and Nitro API/stage configuration. `AddDefaults()` needs `ChilliCream.Nitro.Fusion`. Use `.AddFusion()` explicitly if the generated method is unavailable. Nitro delivers successful publishes to subscribed gateways. Without Nitro, arrange serialized publishes, validation against the previous archive and persisted operations, durable distribution, and atomic replacement yourself. A successful local composition alone is not a rollout safety check.
 
-## Retrieve an archive or migrate old source settings
+## Retrieve an archive
 
 Use `nitro fusion download --stage production --output-file gateway.far` to inspect the configuration currently published for a stage. Supply the API identity and credentials through the same environment used by validate and publish. Treat a nonzero exit code as a failed operation and inspect stderr. [Download](https://chillicream.com/docs/fusion/cli#nitro-fusion-download) · [Exit codes](https://chillicream.com/docs/fusion/cli#exit-codes)
-
-Run `nitro fusion migrate subgraph-config --working-directory ./subgraphs` to convert the legacy source settings. It maps the old source name and HTTP base address to `name` and `transports.http.url`, skipping directories that already contain `schema-settings.json`. Review the resulting transport addresses before composing. [Migrate](https://chillicream.com/docs/fusion/cli#nitro-fusion-migrate)

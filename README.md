@@ -33,7 +33,7 @@ Fire it with phrases like _"prototype to contract"_, _"mock to contract"_, _"tur
 
 ### [`graphql-federation`](skills/graphql-federation/SKILL.md)
 
-Design and review federated GraphQL source schemas using the GraphQL Federation (Composite Schemas) working draft. Trace relationships across sources, map hidden resolver inputs from an entity or a named ancestor, and diagnose composition and satisfiability failures. The skill covers `@context` and `@require` together. [Ancestor context](skills/graphql-federation/references/context.md) For C# implementations and gateway operations, see [Hot Chocolate Fusion](skills/hotchocolate-fusion/SKILL.md).
+Design federated GraphQL schemas around the operations clients need. Choose keys and lookups for cross-source relationships, supply resolver inputs from a parent or a named ancestor, and trace composition failures to the field that breaks the query path. See [ancestor context](skills/graphql-federation/references/context.md) for the SDL and [Hot Chocolate Fusion](skills/hotchocolate-fusion/SKILL.md) for the C# implementation.
 
 ### [`graphql-schema-design`](skills/graphql-schema-design/SKILL.md)
 
@@ -54,7 +54,7 @@ Fire it when writing or reviewing C# in any HotChocolate project — resolvers, 
 
 ### [`hotchocolate-fusion`](skills/hotchocolate-fusion/SKILL.md)
 
-Build Hot Chocolate subgraphs in C#, compose them with Nitro, or run existing Apollo Federation subgraphs on Fusion or Nitro Router. Covers local development with Aspire, deployment, subscriptions, batching, authorization, cost analysis, observability, integrations, and migrations. For framework-independent source SDL and composition rules, see [GraphQL Federation](skills/graphql-federation/SKILL.md).
+Build Hot Chocolate subgraphs in C#, compose them with Nitro, or run existing Apollo Federation subgraphs on Fusion or Nitro Router. Covers local development with Aspire, deployment, subscriptions, batching, authorization, cost analysis, observability, and integrations. For framework-independent source SDL and composition rules, see [GraphQL Federation](skills/graphql-federation/SKILL.md).
 
 ### [`nitro-mail`](skills/nitro-mail/SKILL.md)
 

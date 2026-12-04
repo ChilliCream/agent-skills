@@ -1,6 +1,6 @@
 # Context paths
 
-Use context when a field needs data from an ancestor in the query, such as the current user's currency. Use a Fusion version that supports these annotations and check its exported SDL. In the source schema, annotate the providing object, interface, or union with repeatable `@context(name: "userContext")`. In C#, use `[Context("userContext")]` on a class, struct, or interface. Read it on a resolver argument with `@require(field: "$userContext.userCurrency.isoCode")` or `[Require("$userContext.userCurrency.isoCode")]`. Fusion removes the required argument from the client-facing schema and supplies its value. [Directive reference](https://chillicream.com/docs/fusion/directives-reference)
+Use context when a field needs data from an ancestor in the query, such as the current user's currency. In the source schema, annotate the providing object, interface, or union with repeatable `@context(name: "userContext")`. In C#, use `[Context("userContext")]` on a class, struct, or interface. Read it on a resolver argument with `@require(field: "$userContext.userCurrency.isoCode")` or `[Require("$userContext.userCurrency.isoCode")]`. Fusion removes the required argument from the client-facing schema and supplies its value. [Directive reference](https://chillicream.com/docs/fusion/directives-reference)
 
 ```csharp
 [Context("userContext")]
@@ -33,7 +33,7 @@ public static partial class TransactionNode
 
 When a query reaches `Transaction.amount` through `User.transactions`, the gateway obtains the currency from that user and passes it to the resolver. The internal lookup lets the gateway reenter the source schema to resolve the transaction without exposing a public route that bypasses the user. [Directive reference](https://chillicream.com/docs/fusion/directives-reference)
 
-If composition stops at `REQUIRE_INVALID_SYNTAX` on the first `$`, check which composer actually processed the SDL. Match the composer version to the context-path feature before changing a valid map. Once the composer recognizes the syntax, a route that bypasses the provider can produce `UNSATISFIABLE_QUERY_PATH`. [Context path rules](https://chillicream.com/docs/fusion/directives-reference#context)
+For `UNSATISFIABLE_QUERY_PATH`, trace the failing route back to the nearest context provider and check the lookup that re-enters the consumer’s source. For `REQUIRE_INVALID_SYNTAX` at `$`, inspect the exported map and the composer that parsed it. [Context path rules](https://chillicream.com/docs/fusion/directives-reference#context)
 
 ## Scope and validation
 

@@ -4,7 +4,7 @@ Use context when the value a field needs depends on how the client reached it. F
 
 ## Declare and consume context
 
-The source-schema directive is `directive @context(name: String!) repeatable on OBJECT | INTERFACE | UNION`. A value sets each context declared on its object type, on an interface it implements, or on a union of which it is a member. Names are local to a source schema. Identical names in two source schemas identify separate contexts.
+Declare `directive @context(name: String!) repeatable on OBJECT | INTERFACE | UNION`. An object supplies the contexts declared on its type, its interfaces, and its unions. Each source schema has its own context names. [Context declarations and path resolution](https://github.com/graphql/graphql-federation-spec/pull/241/files)
 
 ```graphql
 type Query {
@@ -30,7 +30,7 @@ type Transaction @key(fields: "id") {
 
 In `query { me { transactions { amount } } }`, the executor supplies each transaction's `currency` from the corresponding user's currency. The `@require` argument is removed from the composite schema, leaving `amount: Int!`. The client need not select the context fields. The executor finds the nearest matching value by walking toward the query root, starting above the value on which the consuming field is selected. Thus the transaction itself cannot provide context for its own `amount`, and a nearer matching ancestor shadows a farther one.
 
-Context paths are permitted only inside `@require` selection maps. They use `$` followed by the context name, optionally an object type condition, then a dot and a path segment: `$userContext.userCurrency.isoCode` or `$account<User>.locale`. For a resolver that also consumes a sibling source’s exchange rate, combine both paths in one input mapping.
+Context paths are permitted only inside `@require` selection maps. They use `$` followed by the context name, optionally an object type condition, then a dot and a path segment: `$userContext.userCurrency.isoCode` or `$account<User>.locale`. For a resolver that also consumes a sibling source's exchange rate, combine both paths in one input mapping.
 
 ```graphql
 extend type Transaction {
@@ -68,12 +68,12 @@ A condition immediately after the context reference must name an object that its
 
 ## Composition and execution
 
-For each client-accessible query path, composition tracks a context scope keyed by `(source schema, context name)`. Its entries contain execution contexts for the nearest ancestor setting that context. When a path moves to a field's result, contexts set by the parent replace earlier entries with the same key. Satisfiability tracks `(type, execution contexts, scope)` together, including distinct scopes reached through recursive paths.
+A context-dependent field is usable from a source schema only when all of these hold:
 
-A context-dependent field owner is usable only when every named context is in scope for the owner's source schema, every selected context path can be resolved from its ancestor, and the parent can be entered in the owner's source schema for the later request. Context path fields may be supplied by any source schema, including the requiring schema. When the parent is already in that schema, merely being there does not suffice: a lookup must re-enter its local type, with resolvable lookup inputs. The executor fetches the context value before resolving the field in a further request. Context-dependent fields cannot supply lookup inputs or other requirement dependencies, because dependency resolution has an empty context scope.
+- Every named context is in scope for that source schema on the client path. A nearer ancestor that sets the same context replaces a farther one.
+- Every selected context path can be resolved from the ancestor. Its fields may be supplied by any source schema, including the requiring one.
+- The parent can be entered in the field's source schema for a later request. Already being in that schema does not suffice. A lookup must re-enter the local type, with resolvable lookup inputs, because the executor fetches the context value first and resolves the field in a further request.
+
+Context-dependent fields cannot supply lookup inputs or other requirement dependencies.
 
 If all candidate owners fail for a reachable field path, composition reports `UNSATISFIABLE_QUERY_PATH`. For example, adding `latest: [Transaction!]!` to the example query root permits `latest { amount }` without passing through `User`. That path has no `userContext`. Removing the `Transaction` lookup likewise prevents the required later entry when the parent was produced by the requiring source schema. Check each path and owner, not just the existence of a declaration somewhere in the graph.
-
-## Specification status
-
-The GraphQL Federation specification text for this feature is in PR 241. The PR was open at revision `2826177` on 2026-12-03. Use that revision when comparing the rules with the working draft or a particular implementation. [PR 241](https://github.com/graphql/graphql-federation-spec/pull/241) · [Specification changes](https://github.com/graphql/graphql-federation-spec/pull/241/files)
